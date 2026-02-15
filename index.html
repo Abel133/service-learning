@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Nest Children’s Village</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Nunito:wght@700;800&family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --primary:#2e8b57;
+  --secondary:#6fdcbf;
+  --dark:#1f2933;
+  --light:#f9fafb;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:var(--light);
+  color:#333;
+}
+
+/* NAVBAR */
+nav{
+  position:fixed;
+  top:0;
+  width:100%;
+  padding:16px 70px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(255,255,255,0.95);
+  box-shadow:0 10px 30px rgba(0,0,0,0.08);
+  z-index:1000;
+}
+
+.logo-main{
+  font-family:'Pacifico',cursive;
+  font-size:34px;
+  color:var(--primary);
+}
+
+.logo-sub{
+  font-family:'Nunito',sans-serif;
+  font-size:13px;
+  letter-spacing:3px;
+  color:#4b8066;
+}
+
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:25px;
+}
+
+.nav-links a{
+  text-decoration:none;
+  color:#555;
+  font-weight:500;
+  transition:0.3s;
+}
+
+.nav-links a:hover{
+  color:var(--primary);
+}
+
+/* LOGIN DROPDOWN */
+.login-dropdown{
+  position:relative;
+}
+
+.login-main-btn{
+  padding:10px 22px;
+  border-radius:30px;
+  border:none;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.login-main-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+.login-menu{
+  position:absolute;
+  top:55px;
+  right:0;
+  background:white;
+  width:210px;
+  border-radius:15px;
+  box-shadow:0 15px 35px rgba(0,0,0,0.15);
+  display:none;
+  flex-direction:column;
+  overflow:hidden;
+  z-index:999;
+}
+
+.login-menu a{
+  padding:14px 18px;
+  text-decoration:none;
+  color:#333;
+  font-size:14px;
+  transition:0.3s;
+}
+
+.login-menu a:hover{
+  background:#f2fdf7;
+  color:var(--primary);
+}
+
+.login-menu.show{
+  display:flex;
+}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  padding:120px 10%;
+  color:white;
+  background:
+    linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)),
+    url("https://images.unsplash.com/photo-1529390079861-591de354faf5");
+  background-size:cover;
+  background-position:center;
+}
+
+.hero-content{
+  max-width:700px;
+}
+
+.hero h2{
+  font-size:52px;
+  margin-bottom:20px;
+}
+
+.hero p{
+  font-size:18px;
+  line-height:1.7;
+}
+
+/* SECTIONS */
+section{
+  padding:100px 10%;
+}
+
+.section-title{
+  text-align:center;
+  margin-bottom:60px;
+}
+
+.section-title h3{
+  font-size:40px;
+  color:var(--primary);
+}
+
+/* CARDS */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:40px;
+}
+
+.card{
+  padding:30px;
+  border-radius:20px;
+  background:white;
+  box-shadow:0 15px 35px rgba(0,0,0,0.08);
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:translateY(-8px);
+}
+
+/* STATS */
+.stats{
+  background:linear-gradient(120deg,var(--primary),var(--secondary));
+  color:white;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  text-align:center;
+}
+
+.stat{
+  padding:60px 20px;
+}
+
+.stat h2{
+  font-size:42px;
+  margin-bottom:10px;
+}
+
+/* CTA */
+.cta{
+  background:var(--dark);
+  color:white;
+  text-align:center;
+  padding:80px 15%;
+}
+
+/* FOOTER */
+footer{
+  background:#111;
+  color:#aaa;
+  text-align:center;
+  padding:30px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div>
+    <div class="logo-main">Nest</div>
+    <div class="logo-sub">Children’s Village</div>
+  </div>
+
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#impact">Impact</a>
+
+    <div class="login-dropdown">
+      <button class="login-main-btn" id="loginBtn">Login Portal</button>
+
+      <div class="login-menu" id="loginMenu">
+        <a href="login.html">Student Login</a>
+        <a href="teacher-login.html">Teacher Login</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <h2>Building Brighter Futures for Every Child</h2>
+    <p>
+      Nest Children’s Village provides shelter, emotional care,
+      and quality education up to 12th standard.
+    </p>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-title"><h3>About Us</h3></div>
+  <p style="max-width:900px;margin:auto;text-align:center;">
+    We are committed to nurturing children with safety, education, and emotional support.
+  </p>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-title"><h3>Our Services</h3></div>
+  <div class="cards">
+    <div class="card">
+      <h4>🏠 Safe Shelter</h4>
+      <p>Providing 24/7 protection and care.</p>
+    </div>
+    <div class="card">
+      <h4>📘 Education</h4>
+      <p>Supporting schooling up to 12th standard.</p>
+    </div>
+    <div class="card">
+      <h4>🤝 Life Skills</h4>
+      <p>Building leadership and confidence.</p>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<div class="stats" id="impact">
+  <div class="stat"><h2>150+</h2><p>Children Supported</p></div>
+  <div class="stat"><h2>10+</h2><p>Years of Service</p></div>
+  <div class="stat"><h2>95%</h2><p>Success Rate</p></div>
+</div>
+
+<!-- CTA -->
+<div class="cta">
+  <h2>Join Us in Making a Difference</h2>
+  <p>Together, we can create a brighter future for every child.</p>
+</div>
+
+<footer>
+  <p>© 2026 Nest Children’s Village | Service Learning Project</p>
+</footer>
+
+<!-- JAVASCRIPT -->
+<script>
+const loginBtn = document.getElementById("loginBtn");
+const loginMenu = document.getElementById("loginMenu");
+
+loginBtn.addEventListener("click", function(e){
+  e.stopPropagation();
+  loginMenu.classList.toggle("show");
+});
+
+document.addEventListener("click", function(){
+  loginMenu.classList.remove("show");
+});
+</script>
+
+</body>
+</html>

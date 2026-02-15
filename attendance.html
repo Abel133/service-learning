@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Attendance | Nest</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:#f4f6f9;
+}
+
+/* HEADER */
+.header{
+  background:linear-gradient(135deg,#2e8b57,#6fdcbf);
+  color:white;
+  padding:25px 50px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.back-btn{
+  background:white;
+  color:#2e8b57;
+  padding:8px 18px;
+  border-radius:20px;
+  text-decoration:none;
+  font-weight:600;
+}
+
+/* CONTAINER */
+.container{
+  padding:40px 8%;
+}
+
+/* STUDENT INFO */
+.student-info{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+  margin-bottom:30px;
+}
+
+/* SUMMARY */
+.summary{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:20px;
+  margin-bottom:40px;
+}
+
+.card{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  text-align:center;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+.card span{
+  font-size:26px;
+  font-weight:600;
+  color:#2e8b57;
+}
+
+/* TABLE */
+.table-container{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th, td{
+  padding:12px;
+  text-align:center;
+}
+
+th{
+  background:#2e8b57;
+  color:white;
+}
+
+tr:nth-child(even){
+  background:#f2fdf7;
+}
+
+.status-present{
+  color:green;
+  font-weight:600;
+}
+
+.status-absent{
+  color:red;
+  font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<script>
+/* ================= SESSION CHECK ================= */
+
+if(!localStorage.getItem("loggedStudent")){
+  window.location.href="login.html";
+}
+
+let studentId = localStorage.getItem("loggedStudent");
+let schoolData = JSON.parse(localStorage.getItem("schoolData")) || {classes:{}};
+
+let studentData = null;
+
+/* Find student inside all classes */
+for(let cls in schoolData.classes){
+  schoolData.classes[cls].students.forEach(st=>{
+    if(st.id === studentId){
+      studentData = st;
+    }
+  });
+}
+
+if(!studentData){
+  localStorage.removeItem("loggedStudent");
+  window.location.href="login.html";
+}
+</script>
+
+<!-- HEADER -->
+<div class="header">
+  <h2>📅 Attendance Dashboard</h2>
+  <a href="dashboard.html" class="back-btn">← Back</a>
+</div>
+
+<div class="container">
+
+  <!-- STUDENT INFO -->
+  <div class="student-info">
+    <h3>Student Information</h3>
+    <p><strong>Name:</strong> <span id="studentName"></span></p>
+    <p><strong>Student ID:</strong> <span id="studentId"></span></p>
+    <p><strong>Class:</strong> <span id="studentClass"></span></p>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary">
+    <div class="card">
+      <h4>Total Days</h4>
+      <span id="totalDays">0</span>
+    </div>
+
+    <div class="card">
+      <h4>Days Present</h4>
+      <span id="presentDays">0</span>
+    </div>
+
+    <div class="card">
+      <h4>Attendance %</h4>
+      <span id="percentage">0%</span>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-container">
+    <h3 style="color:#2e8b57;">Attendance Records</h3>
+
+    <table id="attendanceTable">
+      <tr>
+        <th>Date</th>
+        <th>Status</th>
+      </tr>
+    </table>
+  </div>
+
+</div>
+
+<script>
+
+/* Display student info */
+document.getElementById("studentName").innerText = studentData.name;
+document.getElementById("studentId").innerText = studentData.id;
+document.getElementById("studentClass").innerText = studentData.class;
+
+/* Load attendance */
+let table = document.getElementById("attendanceTable");
+
+let totalDays = 0;
+let presentDays = 0;
+
+if(studentData.attendance){
+
+  for(let date in studentData.attendance){
+
+    totalDays++;
+
+    let status = studentData.attendance[date];
+
+    if(status === "Present"){
+      presentDays++;
+    }
+
+    table.innerHTML += `
+      <tr>
+        <td>${date}</td>
+        <td class="${status === 'Present' ? 'status-present' : 'status-absent'}">
+          ${status}
+        </td>
+      </tr>
+    `;
+  }
+}
+
+let percentage = totalDays > 0 ? ((presentDays / totalDays) * 100).toFixed(1) : 0;
+
+document.getElementById("totalDays").innerText = totalDays;
+document.getElementById("presentDays").innerText = presentDays;
+document.getElementById("percentage").innerText = percentage + "%";
+
+</script>
+
+</body>
+</html>

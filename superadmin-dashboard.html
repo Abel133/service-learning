@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Super Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:#f4f6f9;
+}
+
+.header{
+  background:#1f2933;
+  color:white;
+  padding:20px 40px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.container{
+  padding:40px 8%;
+}
+
+.card{
+  background:white;
+  padding:30px;
+  border-radius:15px;
+  box-shadow:0 10px 20px rgba(0,0,0,0.08);
+  margin-bottom:30px;
+}
+
+input, select{
+  padding:10px;
+  margin:5px;
+  width:230px;
+}
+
+button{
+  padding:8px 15px;
+  background:#2e8b57;
+  color:white;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#1f2933;
+}
+
+h3{
+  margin-bottom:15px;
+}
+
+label{
+  display:block;
+  margin:5px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h2>🔐 Super Admin Panel</h2>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+
+  <!-- CREATE CLASS -->
+  <div class="card">
+    <h3>Create Class</h3>
+    <input id="className" placeholder="Class Name (e.g., 10th)">
+    <input id="classSubjects" placeholder="Subjects (comma separated)">
+    <button onclick="addClass()">Add Class</button>
+  </div>
+
+  <!-- ADD STUDENT -->
+  <div class="card">
+    <h3>Add Student</h3>
+
+    <select id="studentClass"></select>
+    <input id="studentId" placeholder="Student ID">
+    <input id="studentName" placeholder="Student Name">
+    <input id="studentRoll" placeholder="Roll Number">
+    <input id="studentPassword" type="password" placeholder="Student Password">
+
+    <button onclick="addStudent()">Add Student</button>
+  </div>
+
+  <!-- ADD TEACHER -->
+  <div class="card">
+    <h3>Add Teacher</h3>
+
+    <input id="teacherId" placeholder="Teacher ID">
+    <input id="teacherPass" placeholder="Password">
+
+    <h4>Select Classes</h4>
+    <div id="classCheckboxes"></div>
+
+    <h4>Select Subjects</h4>
+    <div id="subjectCheckboxes"></div>
+
+    <br>
+    <button onclick="addTeacher()">Add Teacher</button>
+  </div>
+
+</div>
+
+<script>
+
+/* ================= SESSION PROTECTION ================= */
+
+if(localStorage.getItem("superadmin") !== "true"){
+  window.location.href="superadmin-login.html";
+}
+
+function logout(){
+  localStorage.removeItem("superadmin");
+  window.location.href="superadmin-login.html";
+}
+
+/* ================= DEFAULT DATA ================= */
+
+let defaultClasses = {
+  "6th": ["Math","Science","English","Social"],
+  "7th": ["Math","Science","English","Social"],
+  "8th": ["Math","Science","English","Social"],
+  "9th": ["Math","Science","English","Social","Computer"],
+  "10th": ["Math","Science","English","Social","Computer"],
+  "11th": ["Math","Physics","Chemistry","Biology","Computer"],
+  "12th": ["Math","Physics","Chemistry","Biology","Computer"]
+};
+
+/* ================= INITIALIZE SCHOOL DATA ================= */
+
+let schoolData = JSON.parse(localStorage.getItem("schoolData"));
+
+if(!schoolData){
+  schoolData = {classes:{}};
+
+  for(let cls in defaultClasses){
+    schoolData.classes[cls] = {
+      subjects: defaultClasses[cls],
+      students: []
+    };
+  }
+
+  localStorage.setItem("schoolData", JSON.stringify(schoolData));
+}
+
+/* ================= CREATE CLASS ================= */
+
+function addClass(){
+
+  let name = document.getElementById("className").value.trim();
+  let subjectsInput = document.getElementById("classSubjects").value.trim();
+
+  if(!name || !subjectsInput){
+    alert("Please enter class name and subjects");
+    return;
+  }
+
+  let subjects = subjectsInput.split(",").map(s => s.trim());
+
+  schoolData.classes[name] = {
+    subjects: subjects,
+    students: []
+  };
+
+  localStorage.setItem("schoolData", JSON.stringify(schoolData));
+
+  alert("Class Added Successfully");
+
+  document.getElementById("className").value="";
+  document.getElementById("classSubjects").value="";
+
+  renderClassDropdown();
+  renderClassCheckboxes();
+}
+
+/* ================= RENDER CLASS DROPDOWN ================= */
+
+function renderClassDropdown(){
+
+  let dropdown = document.getElementById("studentClass");
+  dropdown.innerHTML="";
+
+  for(let cls in schoolData.classes){
+    let opt = document.createElement("option");
+    opt.value = cls;
+    opt.text = cls;
+    dropdown.add(opt);
+  }
+}
+
+/* ================= ADD STUDENT ================= */
+
+function addStudent(){
+
+  let cls = document.getElementById("studentClass").value;
+  let id = document.getElementById("studentId").value.trim();
+  let name = document.getElementById("studentName").value.trim();
+  let roll = document.getElementById("studentRoll").value.trim();
+  let password = document.getElementById("studentPassword").value.trim();
+
+  if(!cls || !id || !name || !roll || !password){
+    alert("Please fill all student fields");
+    return;
+  }
+
+  // Duplicate student check
+  let exists = schoolData.classes[cls].students.find(s => s.id === id);
+
+  if(exists){
+    alert("Student ID already exists in this class");
+    return;
+  }
+
+  schoolData.classes[cls].students.push({
+    id:id,
+    name:name,
+    roll:roll,
+    class:cls,
+    password:password,
+    attendance:{},
+    marks:{}
+  });
+
+  localStorage.setItem("schoolData", JSON.stringify(schoolData));
+
+  alert("Student Added Successfully");
+
+  document.getElementById("studentId").value="";
+  document.getElementById("studentName").value="";
+  document.getElementById("studentRoll").value="";
+  document.getElementById("studentPassword").value="";
+}
+
+/* ================= RENDER TEACHER CHECKBOXES ================= */
+
+function renderClassCheckboxes(){
+
+  let container = document.getElementById("classCheckboxes");
+  container.innerHTML="";
+
+  for(let cls in schoolData.classes){
+    container.innerHTML += `
+      <label>
+        <input type="checkbox" value="${cls}" class="classCheck">
+        ${cls}
+      </label>
+    `;
+  }
+
+  renderSubjectCheckboxes();
+}
+
+function renderSubjectCheckboxes(){
+
+  let container = document.getElementById("subjectCheckboxes");
+  container.innerHTML="";
+
+  let allSubjects = new Set();
+
+  for(let cls in schoolData.classes){
+    schoolData.classes[cls].subjects.forEach(sub=>{
+      allSubjects.add(sub);
+    });
+  }
+
+  allSubjects.forEach(sub=>{
+    container.innerHTML += `
+      <label>
+        <input type="checkbox" value="${sub}" class="subjectCheck">
+        ${sub}
+      </label>
+    `;
+  });
+}
+
+/* ================= ADD TEACHER ================= */
+
+function addTeacher(){
+
+  let id = document.getElementById("teacherId").value.trim();
+  let pass = document.getElementById("teacherPass").value.trim();
+
+  if(!id || !pass){
+    alert("Enter teacher ID and password");
+    return;
+  }
+
+  let selectedClasses = [];
+  let selectedSubjects = [];
+
+  document.querySelectorAll(".classCheck:checked").forEach(el=>{
+    selectedClasses.push(el.value);
+  });
+
+  document.querySelectorAll(".subjectCheck:checked").forEach(el=>{
+    selectedSubjects.push(el.value);
+  });
+
+  if(selectedClasses.length === 0 || selectedSubjects.length === 0){
+    alert("Select at least one class and one subject");
+    return;
+  }
+
+  let teachers = JSON.parse(localStorage.getItem("teachers")) || [];
+
+  teachers.push({
+    id:id,
+    password:pass,
+    classes:selectedClasses,
+    subjects:selectedSubjects
+  });
+
+  localStorage.setItem("teachers", JSON.stringify(teachers));
+
+  alert("Teacher Added Successfully");
+
+  document.getElementById("teacherId").value="";
+  document.getElementById("teacherPass").value="";
+  document.querySelectorAll(".classCheck").forEach(el=>el.checked=false);
+  document.querySelectorAll(".subjectCheck").forEach(el=>el.checked=false);
+}
+
+/* ================= INITIAL LOAD ================= */
+
+renderClassDropdown();
+renderClassCheckboxes();
+
+</script>
+
+</body>
+</html>

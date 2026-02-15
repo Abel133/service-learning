@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Teacher Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins';}
+body{display:flex;background:#f4f6f9;}
+
+.sidebar{
+  width:250px;
+  height:100vh;
+  background:linear-gradient(180deg,#1f2933,#2e8b57);
+  color:white;
+  padding:30px 20px;
+  position:fixed;
+}
+
+.sidebar a{
+  display:block;
+  padding:12px;
+  margin-bottom:10px;
+  color:white;
+  text-decoration:none;
+  border-radius:10px;
+}
+
+.sidebar a:hover{
+  background:rgba(255,255,255,0.2);
+}
+
+.main{
+  margin-left:250px;
+  width:100%;
+}
+
+.header{
+  background:white;
+  padding:20px 40px;
+  box-shadow:0 5px 20px rgba(0,0,0,0.05);
+}
+
+.content{
+  padding:40px;
+}
+
+.card{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 10px 20px rgba(0,0,0,0.08);
+  margin-bottom:20px;
+}
+
+button{
+  padding:8px 15px;
+  background:#1f2933;
+  color:white;
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<script>
+if(!localStorage.getItem("loggedTeacher")){
+  window.location.href="teacher-login.html";
+}
+</script>
+
+<div class="sidebar">
+  <h2>👩‍🏫 Teacher</h2>
+  <a href="teacher-dashboard.html">Dashboard</a>
+  <a href="teacher-attendance.html">Attendance</a>
+  <a href="teacher-marks.html">Marks</a>
+  <a href="teacher-lms.html">LMS</a>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<div class="main">
+  <div class="header">
+    <h2>Welcome, <span id="teacherName"></span></h2>
+  </div>
+
+  <div class="content">
+
+    <div class="card">
+      <h3>Your Classes</h3>
+      <ul id="classList"></ul>
+    </div>
+
+    <div class="card">
+      <h3>Your Subjects</h3>
+      <ul id="subjectList"></ul>
+    </div>
+
+  </div>
+</div>
+
+<script>
+
+let teacherId = localStorage.getItem("loggedTeacher");
+let teachers = JSON.parse(localStorage.getItem("teachers")) || [];
+let teacher = teachers.find(t => t.id === teacherId);
+
+if(teacher){
+  document.getElementById("teacherName").innerText = teacher.id;
+
+  teacher.classes.forEach(c=>{
+    document.getElementById("classList").innerHTML += `<li>${c}</li>`;
+  });
+
+  teacher.subjects.forEach(s=>{
+    document.getElementById("subjectList").innerHTML += `<li>${s}</li>`;
+  });
+}
+
+function logout(){
+  localStorage.removeItem("loggedTeacher");
+  window.location.href="teacher-login.html";
+}
+
+</script>
+
+</body>
+</html>

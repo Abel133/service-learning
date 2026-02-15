@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Teacher Marks | Nest</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:#f4f6f9;
+  padding:30px;
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:30px;
+}
+
+h2{
+  color:#1f2933;
+}
+
+.controls{
+  margin-bottom:20px;
+}
+
+select,input,button{
+  padding:10px;
+  margin-right:10px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+button{
+  background:#2e8b57;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#1f2933;
+}
+
+table{
+  width:100%;
+  background:white;
+  border-collapse:collapse;
+  margin-top:20px;
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+th{
+  background:#1f2933;
+  color:white;
+}
+
+th,td{
+  padding:12px;
+  border:1px solid #eee;
+  text-align:center;
+}
+
+.back-btn{
+  background:#1f2933;
+}
+</style>
+</head>
+
+<body>
+
+<script>
+if(!localStorage.getItem("loggedTeacher")){
+  window.location.href="teacher-login.html";
+}
+</script>
+
+<div class="header">
+  <h2>📄 Manage Marks</h2>
+  <button class="back-btn" onclick="window.location.href='teacher-dashboard.html'">
+    ⬅ Back to Dashboard
+  </button>
+</div>
+
+<div class="controls">
+  <label>Select Class:</label>
+  <select id="classDropdown"></select>
+
+  <label>Select Subject:</label>
+  <select id="subjectDropdown"></select>
+
+  <button onclick="saveMarks()">Save Marks</button>
+</div>
+
+<table id="studentTable">
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Marks</th>
+  </tr>
+</table>
+
+<script>
+
+let teacherId = localStorage.getItem("loggedTeacher");
+let teachers = JSON.parse(localStorage.getItem("teachers")) || [];
+let schoolData = JSON.parse(localStorage.getItem("schoolData")) || {classes:{}};
+
+let teacher = teachers.find(t=>t.id===teacherId);
+
+let classDropdown = document.getElementById("classDropdown");
+let subjectDropdown = document.getElementById("subjectDropdown");
+
+/* ================= LOAD ASSIGNED CLASSES ================= */
+
+if(teacher){
+  teacher.classes.forEach(cls=>{
+    if(schoolData.classes[cls]){
+      let opt=document.createElement("option");
+      opt.value=cls;
+      opt.text=cls;
+      classDropdown.add(opt);
+    }
+  });
+
+  teacher.subjects.forEach(sub=>{
+    let opt=document.createElement("option");
+    opt.value=sub;
+    opt.text=sub;
+    subjectDropdown.add(opt);
+  });
+}
+
+/* ================= LOAD STUDENTS ================= */
+
+classDropdown.addEventListener("change",loadStudents);
+subjectDropdown.addEventListener("change",loadStudents);
+
+function loadStudents(){
+
+  let cls = classDropdown.value;
+  let subject = subjectDropdown.value;
+
+  let table=document.getElementById("studentTable");
+  table.innerHTML=`
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Marks</th>
+  </tr>`;
+
+  if(!cls || !subject || !schoolData.classes[cls]) return;
+
+  schoolData.classes[cls].students.forEach(student=>{
+
+    let savedMark = "";
+
+    if(student.marks && student.marks[subject]){
+      savedMark = student.marks[subject];
+    }
+
+    table.innerHTML+=`
+    <tr>
+      <td>${student.id}</td>
+      <td>${student.name}</td>
+      <td>
+        <input type="number" min="0" max="100"
+        value="${savedMark}"
+        data-id="${student.id}">
+      </td>
+    </tr>`;
+  });
+}
+
+/* ================= SAVE MARKS ================= */
+
+function saveMarks(){
+
+  let cls = classDropdown.value;
+  let subject = subjectDropdown.value;
+
+  if(!cls || !subject){
+    alert("Please select class and subject");
+    return;
+  }
+
+  let inputs = document.querySelectorAll("input[data-id]");
+
+  inputs.forEach(input=>{
+    let studentId = input.getAttribute("data-id");
+    let mark = input.value;
+
+    let student = schoolData.classes[cls].students.find(s=>s.id===studentId);
+
+    if(!student.marks){
+      student.marks = {};
+    }
+
+    student.marks[subject] = mark;
+  });
+
+  localStorage.setItem("schoolData", JSON.stringify(schoolData));
+
+  alert("Marks Saved Successfully");
+}
+
+/* Initial load */
+if(classDropdown.options.length>0){
+  classDropdown.selectedIndex=0;
+  subjectDropdown.selectedIndex=0;
+  loadStudents();
+}
+
+</script>
+
+</body>
+</html>

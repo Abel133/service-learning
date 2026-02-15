@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Login | Nest Children’s Village</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#2e8b57,#6fdcbf);
+  position:relative;
+}
+
+/* BACK BUTTON */
+.back-btn{
+  position:absolute;
+  top:25px;
+  left:30px;
+  background:white;
+  color:#2e8b57;
+  padding:8px 18px;
+  border-radius:25px;
+  text-decoration:none;
+  font-weight:600;
+  box-shadow:0 5px 15px rgba(0,0,0,0.2);
+  transition:0.3s;
+}
+
+.back-btn:hover{
+  transform:translateY(-2px);
+}
+
+/* LOGIN BOX */
+.auth-box{
+  background:white;
+  padding:40px;
+  width:380px;
+  border-radius:22px;
+  box-shadow:0 20px 40px rgba(0,0,0,0.25);
+  animation:fadeIn .8s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(30px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+.auth-box h2{
+  text-align:center;
+  margin-bottom:20px;
+  color:#2e8b57;
+}
+
+.auth-box input{
+  width:100%;
+  padding:12px;
+  margin-bottom:14px;
+  border-radius:12px;
+  border:1px solid #ccc;
+  font-size:14px;
+}
+
+.auth-box input:focus{
+  outline:none;
+  border-color:#2e8b57;
+}
+
+.auth-box button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:25px;
+  background:#2e8b57;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  margin-top:10px;
+  transition:0.3s;
+}
+
+.auth-box button:hover{
+  background:#256f47;
+}
+
+.error{
+  color:red;
+  font-size:14px;
+  text-align:center;
+  margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<a href="index.html" class="back-btn">← Back to Home</a>
+
+<div class="auth-box">
+
+  <h2>🎓 Student Login</h2>
+
+  <div class="error" id="errorMsg"></div>
+
+  <input type="text" id="studentId" placeholder="Student ID">
+  <input type="password" id="studentPass" placeholder="Password">
+
+  <button onclick="login()">Login</button>
+
+</div>
+
+<script>
+
+/* ================= SESSION CHECK ================= */
+if(localStorage.getItem("loggedStudent")){
+  window.location.href="dashboard.html";
+}
+
+/* ================= LOGIN FUNCTION ================= */
+function login(){
+
+  let id = document.getElementById("studentId").value.trim();
+  let pass = document.getElementById("studentPass").value.trim();
+  let errorBox = document.getElementById("errorMsg");
+
+  errorBox.innerText = "";
+
+  if(!id || !pass){
+    errorBox.innerText = "Please enter Student ID and Password";
+    return;
+  }
+
+  let schoolData = JSON.parse(localStorage.getItem("schoolData")) || {classes:{}};
+
+  let validStudent = null;
+
+  // Loop through classes to find student
+  for(let cls in schoolData.classes){
+    let student = schoolData.classes[cls].students.find(s => s.id === id && s.password === pass);
+    if(student){
+      validStudent = student;
+      break;
+    }
+  }
+
+  if(validStudent){
+    localStorage.setItem("loggedStudent", id);
+    window.location.href = "dashboard.html";
+  } else {
+    errorBox.innerText = "Invalid Credentials (Only Admin Added Students Allowed)";
+  }
+}
+
+/* ================= ENTER KEY SUPPORT ================= */
+document.addEventListener("keydown", function(e){
+  if(e.key === "Enter"){
+    login();
+  }
+});
+
+</script>
+
+</body>
+</html>

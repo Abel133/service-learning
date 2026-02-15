@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LMS | Nest</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:#f4f6f9;
+}
+
+/* HEADER */
+.header{
+  background:linear-gradient(135deg,#2e8b57,#6fdcbf);
+  color:white;
+  padding:25px 50px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.back-btn{
+  background:white;
+  color:#2e8b57;
+  padding:8px 18px;
+  border-radius:20px;
+  text-decoration:none;
+  font-weight:600;
+}
+
+/* CONTAINER */
+.container{
+  padding:40px 8%;
+}
+
+.student-info{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+  margin-bottom:30px;
+}
+
+.material-section{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+  margin-bottom:30px;
+}
+
+.material-item{
+  padding:12px;
+  margin-top:10px;
+  background:#f2fdf7;
+  border-radius:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.material-item button{
+  padding:6px 14px;
+  border:none;
+  border-radius:15px;
+  background:#2e8b57;
+  color:white;
+  cursor:pointer;
+  font-size:12px;
+}
+
+.material-item button:hover{
+  background:#1f2933;
+}
+</style>
+</head>
+
+<body>
+
+<script>
+/* ================= SESSION CHECK ================= */
+
+if(!localStorage.getItem("loggedStudent")){
+  window.location.href="login.html";
+}
+
+let studentId = localStorage.getItem("loggedStudent");
+let schoolData = JSON.parse(localStorage.getItem("schoolData")) || {classes:{}};
+
+let studentData = null;
+
+/* Find student */
+for(let cls in schoolData.classes){
+  schoolData.classes[cls].students.forEach(st=>{
+    if(st.id === studentId){
+      studentData = st;
+    }
+  });
+}
+
+if(!studentData){
+  localStorage.removeItem("loggedStudent");
+  window.location.href="login.html";
+}
+</script>
+
+<!-- HEADER -->
+<div class="header">
+  <h2>📘 Learning Management System</h2>
+  <a href="dashboard.html" class="back-btn">← Back</a>
+</div>
+
+<div class="container">
+
+  <!-- STUDENT INFO -->
+  <div class="student-info">
+    <h3>Student Information</h3>
+    <p><strong>Name:</strong> <span id="studentName"></span></p>
+    <p><strong>Student ID:</strong> <span id="studentId"></span></p>
+    <p><strong>Class:</strong> <span id="studentClass"></span></p>
+  </div>
+
+  <!-- STUDY MATERIALS -->
+  <div class="material-section">
+    <h3>📂 Study Materials</h3>
+    <div id="materialsContainer"></div>
+  </div>
+
+</div>
+
+<script>
+
+/* Display student info */
+document.getElementById("studentName").innerText = studentData.name;
+document.getElementById("studentId").innerText = studentData.id;
+document.getElementById("studentClass").innerText = studentData.class;
+
+let materialsContainer = document.getElementById("materialsContainer");
+
+let studentClass = studentData.class;
+
+/* Load LMS materials uploaded by teacher */
+if(
+  schoolData.classes[studentClass] &&
+  schoolData.classes[studentClass].lms &&
+  schoolData.classes[studentClass].lms.length > 0
+){
+
+  schoolData.classes[studentClass].lms.forEach(material=>{
+
+    let div = document.createElement("div");
+    div.className = "material-item";
+
+    div.innerHTML = `
+      <span>${material.subject} - ${material.title}</span>
+      <button onclick="downloadFile('${material.file || ''}')">Download</button>
+    `;
+
+    materialsContainer.appendChild(div);
+  });
+
+}else{
+  materialsContainer.innerHTML = "<p>No materials uploaded yet.</p>";
+}
+
+/* Download function */
+function downloadFile(fileData){
+
+  if(!fileData){
+    alert("No file uploaded.");
+    return;
+  }
+
+  let link = document.createElement("a");
+  link.href = fileData;
+  link.download = "study-material";
+  link.click();
+}
+
+</script>
+
+</body>
+</html>

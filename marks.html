@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Marks Card | Nest</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:#f4f6f9;
+}
+
+/* HEADER */
+.header{
+  background:linear-gradient(135deg,#2e8b57,#6fdcbf);
+  color:white;
+  padding:25px 50px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.back-btn{
+  background:white;
+  color:#2e8b57;
+  padding:8px 18px;
+  border-radius:20px;
+  text-decoration:none;
+  font-weight:600;
+}
+
+/* CONTAINER */
+.container{
+  padding:40px 8%;
+}
+
+.student-info{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+  margin-bottom:30px;
+}
+
+.summary{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:20px;
+  margin-bottom:40px;
+}
+
+.card{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  text-align:center;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+.card span{
+  font-size:26px;
+  font-weight:600;
+}
+
+.table-container{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th, td{
+  padding:12px;
+  text-align:center;
+}
+
+th{
+  background:#2e8b57;
+  color:white;
+}
+
+tr:nth-child(even){
+  background:#f2fdf7;
+}
+
+.total-row{
+  font-weight:600;
+  background:#e6f5ec;
+}
+
+.result-pass{
+  color:green;
+  font-weight:600;
+}
+
+.result-fail{
+  color:red;
+  font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<script>
+/* ================= SESSION CHECK ================= */
+
+if(!localStorage.getItem("loggedStudent")){
+  window.location.href="login.html";
+}
+
+let studentId = localStorage.getItem("loggedStudent");
+let schoolData = JSON.parse(localStorage.getItem("schoolData")) || {classes:{}};
+
+let studentData = null;
+
+/* Find student inside all classes */
+for(let cls in schoolData.classes){
+  schoolData.classes[cls].students.forEach(st=>{
+    if(st.id === studentId){
+      studentData = st;
+    }
+  });
+}
+
+if(!studentData){
+  localStorage.removeItem("loggedStudent");
+  window.location.href="login.html";
+}
+</script>
+
+<!-- HEADER -->
+<div class="header">
+  <h2>📄 Marks Card Dashboard</h2>
+  <a href="dashboard.html" class="back-btn">← Back</a>
+</div>
+
+<div class="container">
+
+  <!-- STUDENT INFO -->
+  <div class="student-info">
+    <h3>Student Information</h3>
+    <p><strong>Name:</strong> <span id="studentName"></span></p>
+    <p><strong>Student ID:</strong> <span id="studentId"></span></p>
+    <p><strong>Class:</strong> <span id="studentClass"></span></p>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary">
+    <div class="card">
+      <h4>Total Marks</h4>
+      <span id="totalMarks">0</span>
+    </div>
+
+    <div class="card">
+      <h4>Percentage</h4>
+      <span id="percentage">0%</span>
+    </div>
+
+    <div class="card">
+      <h4>Grade</h4>
+      <span id="grade">-</span>
+    </div>
+  </div>
+
+  <!-- MARKS TABLE -->
+  <div class="table-container">
+    <h3 style="color:#2e8b57;">Subject-wise Marks</h3>
+
+    <table id="marksTable">
+      <tr>
+        <th>Subject</th>
+        <th>Maximum Marks</th>
+        <th>Marks Obtained</th>
+      </tr>
+    </table>
+
+    <p style="margin-top:20px;font-size:18px;">
+      Result: <span id="resultText"></span>
+    </p>
+
+  </div>
+
+</div>
+
+<script>
+
+/* Display student info */
+document.getElementById("studentName").innerText = studentData.name;
+document.getElementById("studentId").innerText = studentData.id;
+document.getElementById("studentClass").innerText = studentData.class;
+
+let table = document.getElementById("marksTable");
+
+let total = 0;
+let maxTotal = 0;
+
+if(studentData.marks){
+
+  for(let subject in studentData.marks){
+
+    let mark = parseInt(studentData.marks[subject]);
+    let maxMarks = 100;
+
+    total += mark;
+    maxTotal += maxMarks;
+
+    table.innerHTML += `
+      <tr>
+        <td>${subject}</td>
+        <td>${maxMarks}</td>
+        <td>${mark}</td>
+      </tr>
+    `;
+  }
+
+  table.innerHTML += `
+    <tr class="total-row">
+      <td>Total</td>
+      <td>${maxTotal}</td>
+      <td>${total}</td>
+    </tr>
+  `;
+}
+
+let percentage = maxTotal > 0 ? ((total / maxTotal) * 100).toFixed(1) : 0;
+
+document.getElementById("totalMarks").innerText = total + " / " + maxTotal;
+document.getElementById("percentage").innerText = percentage + "%";
+
+/* Grade Logic */
+let grade = "-";
+
+if(percentage >= 90) grade = "A+";
+else if(percentage >= 80) grade = "A";
+else if(percentage >= 70) grade = "B";
+else if(percentage >= 60) grade = "C";
+else if(percentage >= 50) grade = "D";
+else grade = "F";
+
+document.getElementById("grade").innerText = grade;
+
+/* Result */
+let resultText = document.getElementById("resultText");
+
+if(percentage >= 35){
+  resultText.innerText = "PASS";
+  resultText.className = "result-pass";
+}else{
+  resultText.innerText = "FAIL";
+  resultText.className = "result-fail";
+}
+
+</script>
+
+</body>
+</html>
